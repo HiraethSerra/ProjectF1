@@ -24,6 +24,8 @@ export const ResultsPage = () => {
         const sortedYears = years.sort((a, b) => b - a);
         setAvailableYears(sortedYears);
 
+        
+        // Set most recent year as default
         if (sortedYears.length > 0) {
           setSelectedYear(sortedYears[0].toString());
         }
@@ -46,6 +48,8 @@ export const ResultsPage = () => {
         const yearRaces = await getRaces(parseInt(selectedYear));
         setRaces(yearRaces);
 
+        
+        // Auto-select first race if available
         if (yearRaces.length > 0) {
           setSelectedRace(yearRaces[0].id.toString());
         } else {
@@ -90,6 +94,7 @@ export const ResultsPage = () => {
       <Navbar />
 
       <div className="container mx-auto px-4 py-8 pt-20">
+        
         {/* Dropdowns */}
         <div className="flex flex-wrap gap-4 mb-8">
           <select
@@ -106,13 +111,14 @@ export const ResultsPage = () => {
                 <option key={year} value={year}>
                   {year}
                 </option>
+
               ))
             )}
           </select>
 
           <select
             id="raceFilter"
-            value={selectedRace || ""}
+            value={selectedRace || ''}
             onChange={e => setSelectedRace(e.target.value)}
             className="bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-white px-5 py-2.5 rounded-full border border-gray-300 dark:border-gray-700 shadow-sm hover:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500 transition-all cursor-pointer"
             disabled={loading || races.length === 0}
@@ -128,6 +134,7 @@ export const ResultsPage = () => {
             )}
           </select>
 
+          {/* NEW: Fetch Race Button */}
           <button
             onClick={() => setShowFetchModal(true)}
             className="bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-full font-semibold transition-all shadow-sm"
@@ -136,28 +143,33 @@ export const ResultsPage = () => {
           </button>
         </div>
 
+        {/* NEW: Fetch Race Modal */}
         {showFetchModal && (
           <FetchRaceModal
             onClose={() => setShowFetchModal(false)}
-            onRaceFetched={newRace => {
+            onRaceFetched={(newRace) => {
+              // Refresh the page data
               setSelectedYear(newRace.year.toString());
               setShowFetchModal(false);
             }}
           />
         )}
 
+        {/* Loading State */}
         {loading && (
           <div className="text-center py-8">
             <p className="text-gray-600 dark:text-gray-400">Loading...</p>
           </div>
         )}
 
+        {/* Error State */}
         {error && (
           <div className="bg-red-100 dark:bg-red-900/30 border border-red-400 dark:border-red-700 text-red-700 dark:text-red-400 px-4 py-3 rounded-lg mb-4">
             {error}
           </div>
         )}
 
+        {/* No Data State */}
         {!loading && !error && !raceResults && (
           <div className="text-center py-8">
             <p className="text-gray-600 dark:text-gray-400">
@@ -166,6 +178,7 @@ export const ResultsPage = () => {
           </div>
         )}
 
+        {/* Results Table */}
         {!loading && !error && raceResults && (
           <div className="overflow-hidden rounded-2xl shadow-lg bg-white/60 dark:bg-gray-900/40 backdrop-blur-sm border border-gray-200 dark:border-gray-800">
             <div className="p-4 bg-gray-50 dark:bg-gray-800/50 border-b border-gray-200 dark:border-gray-700">
@@ -173,6 +186,7 @@ export const ResultsPage = () => {
               <p className="text-gray-600 dark:text-gray-400">
                 {raceResults.circuit} •{" "}
                 {new Date(raceResults.date).toLocaleDateString()}
+                {raceResults.circuit} • {new Date(raceResults.date).toLocaleDateString()}
               </p>
             </div>
 
@@ -217,10 +231,7 @@ export const ResultsPage = () => {
                   ))
                 ) : (
                   <tr>
-                    <td
-                      colSpan="6"
-                      className="px-4 py-8 text-center text-gray-500"
-                    >
+                    <td colSpan="6" className="px-4 py-8 text-center text-gray-500">
                       No results available for this race
                     </td>
                   </tr>
