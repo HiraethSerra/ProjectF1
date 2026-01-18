@@ -1,23 +1,88 @@
 import { Navbar } from "@/components/Navbar";
 import { StarBackground } from "@/components/StarBackground";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { getRaces, getRaceById } from "@/services/raceService";
+import FetchRaceModal from "../components/FetchRaceModal";
 
 export const ResultsPage = () => {
-  const [selectedRace, setSelectedRace] = useState("Australian Grand Prix");
-  const [selectedYear, setSelectedYear] = useState("2025");
+  // State management
+  const [races, setRaces] = useState([]);
+  const [selectedRace, setSelectedRace] = useState(null);
+  const [selectedYear, setSelectedYear] = useState("");
+  const [availableYears, setAvailableYears] = useState([]);
+  const [raceResults, setRaceResults] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [showFetchModal, setShowFetchModal] = useState(false);
 
-  const raceData = [
-    { pos: 1, no: 4, driver: "Lando Norris", team: "McLaren", laps: 57, time: "1:42:06.304", points: 25 },
-    { pos: 2, no: 1, driver: "Max Verstappen", team: "Red Bull Racing", laps: "57", time: "+0.895s", points: 18 },
-    { pos: 3, no: 63, driver: "George Russell", team: "Mercedes", laps: "57", time: "+8.481s", points: 15 },
-    { pos: 4, no: 12, driver: "Kimi Antonelli", team: "Mercedes", laps: "57", time: "+10.135s", points: 12 },
-    { pos: 5, no: 23, driver: "Alexander Albon", team: "Williams", laps: "57", time: "+12.773s", points: 10 },
-    { pos: 6, no: 18, driver: "Lance Stroll", team: "Aston Martin", laps: "57", time: "+17.413s", points: 8 },
-    { pos: 7, no: 27, driver: "Nico Hülkenberg", team: "Kick Sauber", laps: "57", time: "+18.423s", points: 6 },
-    { pos: 8, no: 16, driver: "Charles Leclerc", team: "Ferrari", laps: "57", time: "+19.826s", points: 4 },
-    { pos: 9, no: 81, driver: "Oscar Piastri", team: "McLaren", laps: "57", time: "+20.448s", points: 2 },
-    { pos: 10, no: 44, driver: "Lewis Hamilton", team: "Ferrari", laps: "57", time: "+22.473s", points: 1 },
-  ];
+  // Load available years on mount
+  useEffect(() => {
+    const loadYears = async () => {
+      try {
+        const allRaces = await getRaces();
+        const years = [...new Set(allRaces.map(race => race.year))];
+        const sortedYears = years.sort((a, b) => b - a);
+        setAvailableYears(sortedYears);
+        
+        // Set most recent year as default
+        if (sortedYears.length > 0) {
+          setSelectedYear(sortedYears[0].toString());
+        }
+      } catch (err) {
+        console.error('Error loading years:', err);
+        setError('Failed to load years');
+      }
+    };
+    loadYears();
+  }, []);
+
+  // Load races when year changes
+  useEffect(() => {
+    if (!selectedYear) return;
+
+    const loadRaces = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        const yearRaces = await getRaces(parseInt(selectedYear));
+        setRaces(yearRaces);
+        
+        // Auto-select first race if available
+        if (yearRaces.length > 0) {
+          setSelectedRace(yearRaces[0].id.toString());
+        } else {
+          setSelectedRace(null);
+          setRaceResults(null);
+        }
+      } catch (err) {
+        console.error('Error loading races:', err);
+        setError('Failed to load races');
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadRaces();
+  }, [selectedYear]);
+
+  // Load race details when race changes
+  useEffect(() => {
+    if (!selectedRace) return;
+
+    const loadRaceDetails = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        const raceData = await getRaceById(selectedRace);
+        setRaceResults(raceData);
+      } catch (err) {
+        console.error('Error loading race details:', err);
+        setError('Failed to load race results');
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadRaceDetails();
+  }, [selectedRace]);
 
   return (
     <>
@@ -26,64 +91,138 @@ export const ResultsPage = () => {
 
       <div className="container mx-auto px-4 py-8 pt-20">
         
-        {/* F1-style rounded dropdowns */}
+        {/* Dropdowns */}
         <div className="flex flex-wrap gap-4 mb-8">
-          <select
-            id="raceFilter"
-            value={selectedRace}
-            onChange={e => setSelectedRace(e.target.value)}
-            className="bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-white px-5 py-2.5 rounded-full border border-gray-300 dark:border-gray-700 shadow-sm hover:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500 transition-all cursor-pointer"
-          >
-            <option>Australian Grand Prix</option>
-            <option>Bahrain Grand Prix</option>
-            <option>Saudi Arabian Grand Prix</option>
-          </select>
-
           <select
             id="yearFilter"
             value={selectedYear}
             onChange={e => setSelectedYear(e.target.value)}
             className="bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-white px-5 py-2.5 rounded-full border border-gray-300 dark:border-gray-700 shadow-sm hover:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500 transition-all cursor-pointer"
+            disabled={loading || availableYears.length === 0}
           >
-            <option>2025</option>
-            <option>2024</option>
-            <option>2023</option>
+            {availableYears.length === 0 ? (
+              <option>No years available</option>
+            ) : (
+              availableYears.map(year => (
+                <option key={year} value={year}>{year}</option>
+              ))
+            )}
           </select>
+
+          <select
+            id="raceFilter"
+            value={selectedRace || ''}
+            onChange={e => setSelectedRace(e.target.value)}
+            className="bg-gray-100 dark:bg-gray-900 text-gray-900 dark:text-white px-5 py-2.5 rounded-full border border-gray-300 dark:border-gray-700 shadow-sm hover:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500 transition-all cursor-pointer"
+            disabled={loading || races.length === 0}
+          >
+            {races.length === 0 ? (
+              <option>No races available</option>
+            ) : (
+              races.map(race => (
+                <option key={race.id} value={race.id}>
+                  Round {race.round}: {race.name}
+                </option>
+              ))
+            )}
+          </select>
+
+          {/* NEW: Fetch Race Button */}
+          <button
+            onClick={() => setShowFetchModal(true)}
+            className="bg-red-600 hover:bg-red-700 text-white px-5 py-2.5 rounded-full font-semibold transition-all shadow-sm"
+          >
+            + Fetch New Race
+          </button>
         </div>
 
+        {/* NEW: Fetch Race Modal */}
+        {showFetchModal && (
+          <FetchRaceModal
+            onClose={() => setShowFetchModal(false)}
+            onRaceFetched={(newRace) => {
+              // Refresh the page data
+              setSelectedYear(newRace.year.toString());
+              setShowFetchModal(false);
+            }}
+          />
+        )}
+        {/* Loading State */}
+        {loading && (
+          <div className="text-center py-8">
+            <p className="text-gray-600 dark:text-gray-400">Loading...</p>
+          </div>
+        )}
+
+        {/* Error State */}
+        {error && (
+          <div className="bg-red-100 dark:bg-red-900/30 border border-red-400 dark:border-red-700 text-red-700 dark:text-red-400 px-4 py-3 rounded-lg mb-4">
+            {error}
+          </div>
+        )}
+
+        {/* No Data State */}
+        {!loading && !error && !raceResults && (
+          <div className="text-center py-8">
+            <p className="text-gray-600 dark:text-gray-400">
+              No race data available. Select a year and race.
+            </p>
+          </div>
+        )}
+
         {/* Results Table */}
-        <div className="overflow-hidden rounded-2xl shadow-lg bg-white/60 dark:bg-gray-900/40 backdrop-blur-sm border border-gray-200 dark:border-gray-800">
-          <table className="w-full table-auto border-collapse">
-            {/* 🔴 Red header */}
-            <thead className="bg-red-600 dark:bg-red-700 text-white">
-              <tr>
-                <th className="px-4 py-4">POS.</th>
-                <th className="px-4 py-4 ">NO.</th>
-                <th className="px-4 py-4 ">DRIVER</th>
-                <th className="px-4 py-4 ">TEAM</th>
-                <th className="px-4 py-4 ">LAPS</th>
-                <th className="px-4 py-4 ">TIME / RETIRED</th>
-                <th className="px-4 py-4 ">PTS</th>
-              </tr>
-            </thead>
-            <tbody>
-              {raceData.map(row => (
-                <tr
-                  key={row.pos}
-                  className="border-t border-gray-300/30 dark:border-gray-700/50 hover:bg-red-50 dark:hover:bg-red-900/40 transition-colors"
-                >
-                  <td className="px-4 py-4">{row.pos}</td>
-                  <td className="px-4 py-4">{row.no}</td>
-                  <td className="px-4 py-4">{row.driver}</td>
-                  <td className="px-4 py-4">{row.team}</td>
-                  <td className="px-4 py-4">{row.laps}</td>
-                  <td className="px-4 py-4">{row.time}</td>
-                  <td className="px-4 py-4">{row.points}</td>
+        {!loading && !error && raceResults && (
+          <div className="overflow-hidden rounded-2xl shadow-lg bg-white/60 dark:bg-gray-900/40 backdrop-blur-sm border border-gray-200 dark:border-gray-800">
+            <div className="p-4 bg-gray-50 dark:bg-gray-800/50 border-b border-gray-200 dark:border-gray-700">
+              <h2 className="text-2xl font-bold">{raceResults.name}</h2>
+              <p className="text-gray-600 dark:text-gray-400">
+                {raceResults.circuit} • {new Date(raceResults.date).toLocaleDateString()}
+              </p>
+            </div>
+
+            <table className="w-full table-auto border-collapse">
+              <thead className="bg-red-600 dark:bg-red-700 text-white">
+                <tr>
+                  <th className="px-4 py-4">POS.</th>
+                  <th className="px-4 py-4">NO.</th>
+                  <th className="px-4 py-4">DRIVER</th>
+                  <th className="px-4 py-4">TEAM</th>
+                  <th className="px-4 py-4">PTS</th>
+                  <th className="px-4 py-4">FASTEST LAP</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {raceResults.results && raceResults.results.length > 0 ? (
+                  raceResults.results.map((result) => (
+                    <tr
+                      key={result.id}
+                      className="border-t border-gray-300/30 dark:border-gray-700/50 hover:bg-red-50 dark:hover:bg-red-900/40 transition-colors"
+                    >
+                      <td className="px-4 py-4 font-bold">{result.position}</td>
+                      <td className="px-4 py-4">{result.driver.number || 'N/A'}</td>
+                      <td className="px-4 py-4">
+                        {result.driver.full_name || `${result.driver.first_name} ${result.driver.last_name}`}
+                      </td>
+                      <td className="px-4 py-4">{result.driver.team || 'N/A'}</td>
+                      <td className="px-4 py-4">{result.points}</td>
+                      <td className="px-4 py-4">
+                        {result.fastest_lap_time 
+                          ? `${result.fastest_lap_time.toFixed(3)}s`
+                          : 'N/A'}
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan="6" className="px-4 py-8 text-center text-gray-500">
+                      No results available for this race
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </>
   );
