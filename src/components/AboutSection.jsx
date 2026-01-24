@@ -16,17 +16,11 @@ export const AboutSection = () => {
                     </h3>
 
                     <p className="text-muted-foreground">
-                        F1 Simulator is a next-generation web platform that brings the thrill of Formula 1 directly to your screen.
+                        F1 Simulator is a platform that brings all information of Formula 1 directly to your screen.
                         Built with React + Vite, Django, and FastF1, the platform combines live racing data, team analytics, 
                         and driver performance statistics into one sleek, interactive dashboard.         
                     </p>
 
-                    <div className="flex flex-col sm:flex-row gap-4 pt-4 justify-center">
-                        <a href="#results" className="cosmic-button">
-                            {" "}
-                            Race Results
-                        </a>
-                    </div>
                 </div>
 
                 <div className="grid grid-cols-1 gap-6">
@@ -40,23 +34,14 @@ export const AboutSection = () => {
                             </div>
                         </div>
                     </div>
-                    <div className="gradient-border p-6 card hover">
-                        <div className="flex items-start gap-4">
-                            <div className="p-3 rounded-full bg-primary/10">
-                                <CarFrontIcon className="h-6 w-6 text-primary" />    
-                            </div>
-                            <div className="text-left">
-                                <h4 className="font-semibold text-lg">Compare team standings and performance insights</h4>
-                            </div>
-                        </div>
-                    </div>
+        
                     <div className="gradient-border p-6 card hover">
                         <div className="flex items-start gap-4">
                             <div className="p-3 rounded-full bg-primary/10">
                                 <Laptop className="h-6 w-6 text-primary" />    
                             </div>
                             <div className="text-left">
-                                <h4 className="font-semibold text-lg">Run your own race simulations</h4>
+                                <h4 className="font-semibold text-lg">Run predictions for any race</h4>
                             </div>
                         </div>
                     </div>

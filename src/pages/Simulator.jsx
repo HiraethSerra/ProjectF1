@@ -45,12 +45,12 @@ export const SimulatorPage = () => {
             setTimeout(() => {
               setIsSimulating(false);
               setShowResults(true);
-              // Mock data - Ensure 'image' key is ready for your backend
+              //Ensure 'image' key is ready for your backend
               setPredictions([
-                { pos: 1, driver: "Max Verstappen", team: "Red Bull", prob: "91.2%", image: "https://media.formula1.com/content/dam/fom-website/drivers/M/MAXVER01_Max_Verstappen/maxver01.png.transform/2col-retina/image.png" },
-                { pos: 2, driver: "Lando Norris", team: "McLaren", prob: "84.5%", image: "https://media.formula1.com/content/dam/fom-website/drivers/L/LANNOR01_Lando_Norris/lannor01.png.transform/2col-retina/image.png" },
+                { pos: 1, driver: "Charles Leclerc", team: "Ferrari", prob: "91.2%", image: "https://media.formula1.com/content/dam/fom-website/drivers/C/CHALEC01_Charles_Leclerc/chalec01.png.transform/2col-retina/image.png" },
+                { pos: 2, driver: "Max Verstappen", team: "Red Bull", prob: "84.5%", image: "https://media.formula1.com/content/dam/fom-website/drivers/M/MAXVER01_Max_Verstappen/maxver01.png.transform/2col-retina/image.png" },
                 { pos: 3, driver: "Lewis Hamilton", team: "Mercedes", prob: "76.8%", image: "https://media.formula1.com/content/dam/fom-website/drivers/L/LEWHAM01_Lewis_Hamilton/lewham01.png.transform/2col-retina/image.png" },
-                { pos: 4, driver: "Charles Leclerc", team: "Ferrari", prob: "70.1%" },
+                { pos: 4, driver: "Lando Norris", team: "McLaren", prob: "70.1%" },
                 { pos: 5, driver: "Oscar Piastri", team: "McLaren", prob: "63.4%" },
                 { pos: 6, driver: "George Russell", team: "Mercedes", prob: "58.2%" },
                 { pos: 7, driver: "Carlos Sainz", team: "Ferrari", prob: "52.9%" },
