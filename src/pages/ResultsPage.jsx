@@ -23,7 +23,6 @@ export const ResultsPage = () => {
         const years = [...new Set(allRaces.map(race => race.year))];
         const sortedYears = years.sort((a, b) => b - a);
         setAvailableYears(sortedYears);
-
         
         // Set most recent year as default
         if (sortedYears.length > 0) {
@@ -47,7 +46,6 @@ export const ResultsPage = () => {
         setError(null);
         const yearRaces = await getRaces(parseInt(selectedYear));
         setRaces(yearRaces);
-
         
         // Auto-select first race if available
         if (yearRaces.length > 0) {
@@ -108,10 +106,7 @@ export const ResultsPage = () => {
               <option>No years available</option>
             ) : (
               availableYears.map(year => (
-                <option key={year} value={year}>
-                  {year}
-                </option>
-
+                <option key={year} value={year}>{year}</option>
               ))
             )}
           </select>
@@ -203,7 +198,7 @@ export const ResultsPage = () => {
               </thead>
               <tbody>
                 {raceResults.results && raceResults.results.length > 0 ? (
-                  raceResults.results.map(result => (
+                  raceResults.results.map((result) => (
                     <tr
                       key={result.id}
                       className="border-t border-gray-300/30 dark:border-gray-700/50 hover:bg-red-50 dark:hover:bg-red-900/40 transition-colors"
