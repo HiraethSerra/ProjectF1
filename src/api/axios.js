@@ -5,7 +5,6 @@ const api = axios.create({
     headers: { "Content-Type": "application/json"},
 });
 
-// Request interceptor (optional but useful for debugging)
 api.interceptors.request.use(
   (config) => {
     console.log(`[API] ${config.method.toUpperCase()} ${config.url}`);
@@ -17,7 +16,6 @@ api.interceptors.request.use(
   }
 );
 
-// Response interceptor
 api.interceptors.response.use(
   (response) => {
     console.log('[API] Response received:', response.data);

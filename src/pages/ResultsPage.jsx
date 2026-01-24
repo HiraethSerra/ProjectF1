@@ -223,8 +223,8 @@ export const ResultsPage = () => {
                       </td>
                       <td className={cellClass}>{result.points}</td>
                       <td className={cellClass}>
-                        {result.fastest_lap_time
-                          ? `${result.fastest_lap_time.toFixed(3)}s`
+                        {result.fastest_lap_formatted
+                          ? `${result.fastest_lap_formatted}`
                           : "N/A"}
                       </td>
                     </tr>
