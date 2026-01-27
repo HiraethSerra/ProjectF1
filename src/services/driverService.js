@@ -1,14 +1,16 @@
 import api from '../api/axios';
 
 /**
- * Get all drivers
+ * Get all drivers (optionally filtered)
  */
 export const getDrivers = async (filters = {}) => {
   try {
     const params = new URLSearchParams();
+
     if (filters.nationality) params.append('nationality', filters.nationality);
     if (filters.search) params.append('search', filters.search);
-    
+    if (filters.year) params.append('year', filters.year);
+
     const url = `/drivers/?${params.toString()}`;
     const response = await api.get(url);
     return response.data;
@@ -17,6 +19,7 @@ export const getDrivers = async (filters = {}) => {
     throw error;
   }
 };
+
 
 /**
  * Get specific driver

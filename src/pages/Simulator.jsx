@@ -42,7 +42,8 @@ export const SimulatorPage = () => {
           driver: d.driver_full_name,
           team: d.team || "Unknown",
           prob: (d.win_probability * 100).toFixed(1) + "%",
-          image: `/drivers/${lastName}.jpg`,
+          //image: `/drivers/${lastName}.jpg`,
+          image: d.headshot,
         };
       });
 

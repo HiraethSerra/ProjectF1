@@ -3,7 +3,7 @@ import DriverCard from "@/components/DriverCard";
 import { useState, useEffect } from "react";
 import { getDrivers } from "@/services/driverService";
 
-// Import flags (keep your existing imports)
+// Import flags 
 import nlFlag from "@/assets/flags/nl.png";
 import jpFlag from "@/assets/flags/jp.png";
 import gbFlag from "@/assets/flags/gb.png";
@@ -37,7 +37,7 @@ const flagMap = {
   'NZL': nzFlag, 'NZ': nzFlag,
 };
 
-// Team gradient colors (keep for consistent styling)
+// Team gradient colors
 const teamGradients = {
   'Red Bull Racing': "linear-gradient(135deg, #001F70 0%, #0045A0 100%)",
   'Mercedes': "linear-gradient(135deg, #00A19B 0%, #006E6B 100%)",
@@ -52,25 +52,32 @@ const teamGradients = {
 };
 
 export default function Drivers() {
+  const [selectedYear, setSelectedYear] = useState("latest");
   const [drivers, setDrivers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  
 
   useEffect(() => {
     const loadDrivers = async () => {
       try {
         setLoading(true);
-        const driverData = await getDrivers();
+        const driverData = await getDrivers({
+          year: selectedYear === "all" ? undefined : selectedYear,
+        });
         setDrivers(driverData);
       } catch (err) {
-        console.error('Error loading drivers:', err);
-        setError('Failed to load drivers');
+        console.error("Error loading drivers:", err);
+        setError("Failed to load drivers");
       } finally {
         setLoading(false);
       }
     };
+
     loadDrivers();
-  }, []);
+  }, [selectedYear]);
+
+
 
   if (loading) {
     return (
@@ -106,6 +113,18 @@ export default function Drivers() {
           <p className="text-gray-600 dark:text-gray-400">
             {drivers.length} driver{drivers.length !== 1 ? 's' : ''}
           </p>
+          <select
+            value={selectedYear}
+            onChange={(e) => setSelectedYear(e.target.value)}
+            className="border rounded-lg px-4 py-2 bg-background text-foreground"
+          >
+            <option value="latest">Current season</option>
+            <option value="all">All drivers</option>
+            <option value="2025">2025</option>
+            <option value="2024">2024</option>
+            <option value="2023">2023</option>
+            <option value="2022">2022</option>
+          </select>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -123,9 +142,10 @@ export default function Drivers() {
                 lastName={driver.last_name}
                 team={driver.team || 'Unknown Team'}
                 number={driver.number || 'N/A'}
-                driverKey={driver.code.toLowerCase()}
+                driverKey={driver.last_name.toLowerCase()}
                 flagImage={flagMap[driver.nationality] || gbFlag}
                 gradient={teamGradients[driver.team] || "linear-gradient(135deg, #333 0%, #666 100%)"}
+                headshot={driver.headshot_url}
               />
             ))
           )}
