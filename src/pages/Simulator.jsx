@@ -25,14 +25,28 @@ export const SimulatorPage = () => {
     setError(null);
 
     // Simple loading animation
-    const interval = setInterval(() => {
-      setLoadingProgress(prev => Math.min(prev + 2, 100));
-    }, 50);
+    
+    let intervalId;
+
+    // Smart loading animation
+    intervalId = setInterval(() => {
+      setLoadingProgress(prev => {
+        if (prev < 50) return prev + 2; // fast start
+        if (prev < 90) return prev + 1; // normal
+
+        // slow near end
+        if (prev < 100) {
+          return Math.random() < 0.3 ? prev + 1 : prev;
+        }
+
+        return prev; // wait at 98%
+      });
+    }, 80);
 
     try {
       const data = await predictRace(selectedYear, selectedRace);
 
-      clearInterval(interval);
+      clearInterval(intervalId);
       setLoadingProgress(100);
 
       const formatted = data.map(d => {
